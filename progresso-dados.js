@@ -73,10 +73,12 @@ const PG = (() => {
     });
     return L.sort((a, b) => b.p - a.p).slice(0, n).map(x => x.id);
   }
-  /* simulado: uma pergunta de cada grupo e o resto do desafio final e dos mini desafios */
-  function simulado() {
-    const ids = shuffle(G).map(g => { const x = shuffle(g.pool)[0]; return idDe(x.q, x.o); });
-    const resto = shuffle(todas().filter(it => !G.some(g => g.id === it.ar)));
+  /* simulado: uma pergunta de cada grupo e o resto do desafio final e dos mini desafios;
+     tp "inv" ou "vert": só perguntas dos grupos de invertebrados ou de vertebrados */
+  function simulado(tp) {
+    const GS = tp ? G.filter(g => g.t === tp) : G;
+    const ids = shuffle(GS).map(g => { const x = shuffle(g.pool)[0]; return idDe(x.q, x.o); });
+    const resto = shuffle(todas().filter(it => tp ? GS.some(g => g.id === it.ar) : !G.some(g => g.id === it.ar)));
     for (const it of resto) { if (ids.length >= 20) break; if (!ids.includes(it.id)) ids.push(it.id); }
     return shuffle(ids);
   }

@@ -678,7 +678,7 @@ img.ani.foto{object-fit:cover}
    <button class="ht" data-t="img" style="--c:#22d3ee"><span class="ic">🖼️</span><span><b>Quem é este?</b><span class="d">Descubra o animal pela imagem</span></span></button>
   </div>
   <h3 class="hsub">Treinar</h3><div class="htiles">
-   <button class="ht" data-pr="simulado" style="--c:#38bdf8"><span class="ic">📝</span><span><b>Simulado</b><span class="d">20 perguntas em 20 minutos</span></span></button>
+   <button class="ht" data-pr="simulado" style="--c:#38bdf8"><span class="ic">📝</span><span><b>Simulado</b><span class="d">20 perguntas em 20 minutos: invertebrados, vertebrados ou os dois</span></span></button>
    <button class="ht" data-pr="treino" style="--c:#a78bfa"><span class="ic">🧠</span><span><b>Treino inteligente</b><span class="d">10 perguntas escolhidas para você</span></span></button>
    <button class="ht" data-pr="erros" style="--c:#fb7185"><span class="ic">📒</span><span><b>Caderno de erros</b><span class="d">Refaça as perguntas que errou</span></span></button>
   </div>
@@ -2165,7 +2165,7 @@ aplicaTema();
 $("#sn").onclick=function(){soundOn=!soundOn;this.textContent=(soundOn?"🔊":"🔇")+" Som: "+(soundOn?"sim":"não");this.setAttribute("aria-pressed",soundOn);beep("ok");};
 $("#op").onclick=e=>{e.stopPropagation();const m=$("#opm");m.classList.toggle("show");$("#op").setAttribute("aria-expanded",m.classList.contains("show"));};
 document.addEventListener("click",e=>{if(!e.target.closest(".opw"))$("#opm").classList.remove("show");});
-$$(".ht").forEach(b=>b.onclick=()=>{if(b.dataset.pr){irPara("prog");prIniciar(b.dataset.pr);}else irPara(b.dataset.t);});
+$$(".ht").forEach(b=>b.onclick=()=>{if(b.dataset.pr==="simulado"){/* simulado: abre o cartão para escolher o tema */if(typeof prPausa==="function")prPausa();irPara("prog");prRender();const c=$("#pg-sim");if(c)c.closest(".pgc").scrollIntoView({block:"center"});}else if(b.dataset.pr){irPara("prog");prIniciar(b.dataset.pr);}else irPara(b.dataset.t);});
 
 </script>
 <script>
@@ -2976,10 +2976,12 @@ const PG = (() => {
     });
     return L.sort((a, b) => b.p - a.p).slice(0, n).map(x => x.id);
   }
-  /* simulado: uma pergunta de cada grupo e o resto do desafio final e dos mini desafios */
-  function simulado() {
-    const ids = shuffle(G).map(g => { const x = shuffle(g.pool)[0]; return idDe(x.q, x.o); });
-    const resto = shuffle(todas().filter(it => !G.some(g => g.id === it.ar)));
+  /* simulado: uma pergunta de cada grupo e o resto do desafio final e dos mini desafios;
+     tp "inv" ou "vert": só perguntas dos grupos de invertebrados ou de vertebrados */
+  function simulado(tp) {
+    const GS = tp ? G.filter(g => g.t === tp) : G;
+    const ids = shuffle(GS).map(g => { const x = shuffle(g.pool)[0]; return idDe(x.q, x.o); });
+    const resto = shuffle(todas().filter(it => tp ? GS.some(g => g.id === it.ar) : !G.some(g => g.id === it.ar)));
     for (const it of resto) { if (ids.length >= 20) break; if (!ids.includes(it.id)) ids.push(it.id); }
     return shuffle(ids);
   }
@@ -3049,7 +3051,7 @@ const PG = (() => {
           rank: true para entrar no ranking, fim: função chamada no resultado, voltar: rótulo e ação do botão extra } */
 const RODA = {};
 function rodada(cfg, ids, retomar) {
-  const st = retomar || { m: cfg.m, ids, i: 0, sc: 0, h: 0, miss: [], seq: 0, best: 0, resp: {}, rest: cfg.tempo ? cfg.tempo * 1000 : 0, rev: !!cfg.rev };
+  const st = retomar || { m: cfg.m, tp: cfg.tp, ids, i: 0, sc: 0, h: 0, miss: [], seq: 0, best: 0, resp: {}, rest: cfg.tempo ? cfg.tempo * 1000 : 0, rev: !!cfg.rev };
   /* uma rodada nova na mesma caixa para o relógio de outra (o simulado fica salvo para continuar) */
   Object.keys(RODA).forEach(k => { const o = RODA[k]; if (o.tm && o.cfg.box() === cfg.box()) { clearInterval(o.tm); if (!o.st.rev && !o.st.fim) PG.salvarRodada(k, o.st); } });
   RODA[cfg.m] = { cfg, st };
@@ -3160,11 +3162,14 @@ function startQuiz(forcar) {
 
 /* ---------- aba 📊 Meu progresso ---------- */
 let prModo = "";
-function prCfg(m) {
+const SIMN = { "": "", inv: ": só invertebrados", vert: ": só vertebrados" };
+function prCfg(m, tp) {
   const vt = ["◀ Voltar ao progresso", () => { prModo = ""; prRender(); }];
   if (m === "erros") return { m, box: () => $("#pgrun"), titulo: "📒 Caderno de erros", denovo: () => prIniciar("erros", true), voltar: vt };
   if (m === "treino") return { m, box: () => $("#pgrun"), titulo: "🧠 Treino inteligente", denovo: () => prIniciar("treino", true), voltar: vt };
-  return { m: "simulado", box: () => $("#pgrun"), titulo: "📝 Simulado", sim: true, tempo: 20 * 60, rank: true, denovo: () => prIniciar("simulado", true), voltar: vt };
+  /* tp: "" (os dois juntos), "inv" ou "vert"; o ranking vale só para o simulado completo */
+  tp = SIMN[tp] !== undefined ? tp : "";
+  return { m: "simulado", tp, box: () => $("#pgrun"), titulo: "📝 Simulado" + SIMN[tp], sim: true, tempo: 20 * 60, rank: !tp, denovo: () => prIniciar("simulado", true, tp), voltar: vt };
 }
 /* sai de uma rodada em andamento (ela continua salva) e volta ao resumo do progresso */
 function prPausa() {
@@ -3174,14 +3179,15 @@ function prPausa() {
 }
 function prIniciar(m, forcar, area) {
   prModo = m; prRender();
-  const cfg = prCfg(m);
+  /* no simulado, area é o tema escolhido; a rodada salva continua com o tema dela */
+  const sim = m === "simulado", cfg = prCfg(m, sim ? area : ""), cfgR = sim ? prCfg(m, (PG.lerRodada(m) || {}).tp) : cfg;
   const novo = () => {
-    const ids = m === "erros" ? shuffle(PG.H.c.filter(id => PG.item(id))).slice(0, 10) : m === "treino" ? PG.sugerir(10, area) : PG.simulado();
+    const ids = m === "erros" ? shuffle(PG.H.c.filter(id => PG.item(id))).slice(0, 10) : m === "treino" ? PG.sugerir(10, area) : PG.simulado(cfg.tp);
     if (!ids.length) { $("#pgrun").innerHTML = `<div class="final"><div class="big">🎉</div><h2>Seu caderno de erros está vazio!</h2><p>Jogue os desafios: as perguntas que você errar aparecem aqui para treinar.</p><button class="btn" id="vt0">◀ Voltar ao progresso</button></div>`; $("#vt0").onclick = cfg.voltar[1]; return; }
-    if (area) cfg.titulo = "🧠 Treino: " + PG.areas()[area].n;
+    if (area && !sim) cfg.titulo = "🧠 Treino: " + PG.areas()[area].n;
     rodada(cfg, ids);
   };
-  if (!forcar && !area && oferecerRetomar(cfg, novo)) return;
+  if (!forcar && (sim || !area) && oferecerRetomar(cfgR, novo)) return;
   novo();
 }
 function prRender() {
@@ -3201,7 +3207,7 @@ function prRender() {
   <div class="pgcards">
    <div class="pgc" style="--c:#fb7185"><h3>📒 Caderno de erros</h3><p><b>${erros}</b> pergunta${erros === 1 ? "" : "s"} para treinar. Cada uma sai do caderno depois de 2 acertos seguidos.</p><div class="pgbt"><button class="btn pri" id="pg-erros"${erros ? "" : " disabled"}>Treinar com meus erros</button>${erros ? `<button class="btn" id="pg-lista">Ver a lista</button>` : ""}</div></div>
    <div class="pgc" style="--c:#a78bfa"><h3>🧠 Treino inteligente</h3><p>10 perguntas escolhidas para você: mais das que errou, das que nunca viu e das que não vê há tempo.</p><button class="btn pri" id="pg-treino">Começar o treino</button></div>
-   <div class="pgc" style="--c:#38bdf8"><h3>📝 Simulado</h3><p>20 perguntas de todos os temas em 20 minutos. Sem dica e sem correção até o fim, como numa prova.</p><button class="btn pri" id="pg-sim">Fazer o simulado</button></div>
+   <div class="pgc" style="--c:#38bdf8"><h3>📝 Simulado</h3><p>20 perguntas em 20 minutos. Sem dica e sem correção até o fim, como numa prova. Escolha o tema: invertebrados (animais sem coluna vertebral), vertebrados (com coluna vertebral) ou os dois juntos.</p><div class="pgbt"><button class="btn pri" id="pg-sim">Os dois juntos</button><button class="btn" id="pg-sim-inv">Só invertebrados</button><button class="btn" id="pg-sim-vert">Só vertebrados</button></div></div>
   </div>
   ${salvos.length ? `<p class="hintn">⏸️ Você tem ${salvos.map(m => NM[m]).join(" e ")} pela metade: toque no botão para continuar de onde parou.</p>` : ""}
   <div id="pglista"></div>
@@ -3217,6 +3223,8 @@ function prRender() {
   $("#pg-erros").onclick = () => prIniciar("erros");
   $("#pg-treino").onclick = () => prIniciar("treino");
   $("#pg-sim").onclick = () => prIniciar("simulado");
+  $("#pg-sim-inv").onclick = () => prIniciar("simulado", false, "inv");
+  $("#pg-sim-vert").onclick = () => prIniciar("simulado", false, "vert");
   $$(".pgtr", box).forEach(b => b.onclick = () => prIniciar("treino", true, b.dataset.a));
   const li = $("#pg-lista"); if (li) li.onclick = () => { const L = H.c.map(id => PG.item(id)).filter(Boolean); $("#pglista").innerHTML = `<div class="review"><b>📒 Perguntas do caderno de erros</b><ul>${L.map(it => `<li>${it.q} <b>${it.o[it.a]}</b> <small>(${AR[it.ar].n})</small></li>`).join("")}</ul></div>`; li.remove(); };
   if (nome) {

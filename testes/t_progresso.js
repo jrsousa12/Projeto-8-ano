@@ -32,6 +32,25 @@ testes["simulado: 20 perguntas, sem resposta conta na correção, ranking"] = as
   confere(/1º lugar/.test(t), "entra no ranking");
 };
 
+testes["simulado só de invertebrados ou só de vertebrados"] = async (p) => {
+  await perfil(p, "Iara");
+  await abrir(p, "prog");
+  const checa = async (tp, nome) => {
+    const top = await p.textContent("#pgrun .qtop");
+    confere(/Pergunta 1\/20/.test(top) && top.includes(nome), "simulado " + tp + " com 20 perguntas e o tema no título");
+    const fora = await p.evaluate(t => RODA.simulado.st.ids.filter(id => { const g = G.find(x => x.id === PG.item(id).ar); return !g || g.t !== t; }).length, tp);
+    confere(fora === 0, "simulado " + tp + " só com perguntas do tema");
+    await p.evaluate(() => { prPausa(); prRender(); });
+  };
+  await p.click("#pg-sim-inv");
+  await checa("inv", "só invertebrados");
+  /* outro tema com um simulado pela metade: oferece continuar; "começar de novo" usa o tema escolhido */
+  await p.click("#pg-sim-vert");
+  confere(/só invertebrados/.test(await p.textContent("#pgrun")), "oferece continuar o simulado salvo, com o tema dele");
+  await p.click("#nv-simulado");
+  await checa("vert", "só vertebrados");
+};
+
 testes["leva o progresso para outro aparelho com um código"] = async (p) => {
   await perfil(p, "Duda");
   await finalCom(p, 1);

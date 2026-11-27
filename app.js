@@ -285,4 +285,4 @@ aplicaTema();
 $("#sn").onclick=function(){soundOn=!soundOn;this.textContent=(soundOn?"🔊":"🔇")+" Som: "+(soundOn?"sim":"não");this.setAttribute("aria-pressed",soundOn);beep("ok");};
 $("#op").onclick=e=>{e.stopPropagation();const m=$("#opm");m.classList.toggle("show");$("#op").setAttribute("aria-expanded",m.classList.contains("show"));};
 document.addEventListener("click",e=>{if(!e.target.closest(".opw"))$("#opm").classList.remove("show");});
-$$(".ht").forEach(b=>b.onclick=()=>{if(b.dataset.pr){irPara("prog");prIniciar(b.dataset.pr);}else irPara(b.dataset.t);});
+$$(".ht").forEach(b=>b.onclick=()=>{if(b.dataset.pr==="simulado"){/* simulado: abre o cartão para escolher o tema */if(typeof prPausa==="function")prPausa();irPara("prog");prRender();const c=$("#pg-sim");if(c)c.closest(".pgc").scrollIntoView({block:"center"});}else if(b.dataset.pr){irPara("prog");prIniciar(b.dataset.pr);}else irPara(b.dataset.t);});
