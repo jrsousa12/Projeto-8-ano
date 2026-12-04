@@ -72,6 +72,13 @@ header{position:relative}
 .imgq{display:grid;place-items:center;margin:8px auto 10px}.imgq svg{width:min(230px,60vw);height:auto;max-height:230px}
 .opnote{font-size:12px;opacity:.8;padding:2px 8px;max-width:240px}
 /* leitura em sala: telas grandes e projetor */
+/* celular deitado: cabeçalho e abas mais baixos, para sobrar altura ao conteúdo */
+@media (orientation:landscape) and (max-height:520px){
+ header{padding:6px 14px 0;flex-wrap:nowrap}.brand h1{font-size:20px}
+ .hud{gap:8px}.score,.fs,#bk{padding:6px 12px;font-size:14px}
+ nav{padding:4px 14px 6px;gap:8px}nav button{padding:6px 14px;font-size:15px;min-height:44px}
+ .cards.always{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media (min-width:1200px){header,nav,main{zoom:1.15}.panel{font-size:17px}}
 @media (min-width:1600px){header,nav,main{zoom:1.35}.panel{font-size:19px}}
 @media (min-width:2000px){header,nav,main{zoom:1.65}.panel{font-size:22px}}

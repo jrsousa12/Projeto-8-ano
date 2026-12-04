@@ -286,6 +286,13 @@ header{position:relative}
 .imgq{display:grid;place-items:center;margin:8px auto 10px}.imgq svg{width:min(230px,60vw);height:auto;max-height:230px}
 .opnote{font-size:12px;opacity:.8;padding:2px 8px;max-width:240px}
 /* leitura em sala: telas grandes e projetor */
+/* celular deitado: cabeçalho e abas mais baixos, para sobrar altura ao conteúdo */
+@media (orientation:landscape) and (max-height:520px){
+ header{padding:6px 14px 0;flex-wrap:nowrap}.brand h1{font-size:20px}
+ .hud{gap:8px}.score,.fs,#bk{padding:6px 12px;font-size:14px}
+ nav{padding:4px 14px 6px;gap:8px}nav button{padding:6px 14px;font-size:15px;min-height:44px}
+ .cards.always{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media (min-width:1200px){header,nav,main{zoom:1.15}.panel{font-size:17px}}
 @media (min-width:1600px){header,nav,main{zoom:1.35}.panel{font-size:19px}}
 @media (min-width:2000px){header,nav,main{zoom:1.65}.panel{font-size:22px}}
@@ -453,6 +460,18 @@ li.f .trp{opacity:.7}
  #nvtoast.show{transform:translate(-50%,0)}
 }
 [data-theme=claro] nav#tabs{background:rgba(255,255,255,.96);border-top-color:rgba(15,23,42,.12)}
+/* celular deitado e estreito: abas numa coluna à esquerda (embaixo comeriam a pouca altura) */
+@media (max-width:760px) and (orientation:landscape) and (max-height:520px){
+ nav#tabs{top:0;right:auto;width:calc(84px + env(safe-area-inset-left));flex-direction:column;justify-content:center;padding:6px 4px 6px calc(4px + env(safe-area-inset-left));border-top:0;border-right:1px solid rgba(255,255,255,.12)}
+ nav#tabs button{flex:0 0 auto;min-height:48px;padding:4px 2px;font-size:11px}
+ nav#tabs button i{font-size:20px}
+ body{padding-left:calc(84px + env(safe-area-inset-left))}
+ main{padding-bottom:30px}
+ .brand h1{white-space:nowrap}
+ #nvtoast{bottom:16px}
+ #inst{bottom:16px}
+}
+[data-theme=claro] nav#tabs{border-right-color:rgba(15,23,42,.12)}
 [data-theme=claro] #nvtoast.leve{background:#fff;color:#0f172a}
 
 /* ---------- ilustrações dos slides ---------- */
@@ -565,6 +584,7 @@ img.ani.foto{object-fit:cover}
 :where([data-theme=claro]) .nvcat{background:rgba(15,23,42,0.074)}
 @media (max-width:760px){:where([data-theme=claro]) nav#tabs{border-top:1px solid rgba(15,23,42,0.128)}}
 :where([data-theme=claro]) [data-theme=claro] nav#tabs{background:rgba(15,23,42,0.884)}
+@media (max-width:760px) and (orientation:landscape) and (max-height:520px){:where([data-theme=claro]) nav#tabs{border-right:1px solid rgba(15,23,42,0.128)}}
 :where([data-theme=claro]) .hero img.heroimg{box-shadow:0 18px 34px -12px rgba(255,255,255,1)}
 :where([data-theme=claro]) .card .ins{box-shadow:0 2px 6px rgba(255,255,255,0.875)}
 
